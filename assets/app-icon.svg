@@ -1,0 +1,63 @@
+<!--
+  寻星笺 application icon — variant B (咒印).
+
+  Single-source SVG used by scripts/build-icon.mjs to generate the
+  PNG that `tauri icon` consumes. The design uses the "mid" detail
+  level from the prototype (no corner ornaments — they'd survive
+  poorly at 16/32 px once Tauri downsamples) and renders the 寻
+  character in bold sans so it stays legible at small sizes.
+
+  Colors were originally authored in OKLCH for the prototype but
+  resvg-js doesn't parse OKLCH yet, so this file ships sRGB hex
+  approximations. The match is close enough that side-by-side
+  with the in-app Sigil ornament you'd have to look for the diff.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 128 128">
+  <defs>
+    <!-- Deep-space backdrop (was oklch 0.32/0.14/295 → 0.18/0.08/280 → 0.10/0.05/270) -->
+    <radialGradient id="bg" cx="50%" cy="40%" r="70%">
+      <stop offset="0%"   stop-color="#3a2466" />
+      <stop offset="60%"  stop-color="#1c1635" />
+      <stop offset="100%" stop-color="#0c0d1c" />
+    </radialGradient>
+    <!-- Amber glow (oklch 0.95/0.13/78 → fades to transparent) -->
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%"   stop-color="#f7d068" stop-opacity="0.55" />
+      <stop offset="60%"  stop-color="#d6a64c" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#d6a64c" stop-opacity="0" />
+    </radialGradient>
+    <!-- Star highlight (oklch 0.96/0.10/90 → 0.82/0.13/78 → 0.65/0.15/65) -->
+    <radialGradient id="star" cx="50%" cy="50%" r="50%">
+      <stop offset="0%"   stop-color="#f5e892" />
+      <stop offset="55%"  stop-color="#d6a64c" />
+      <stop offset="100%" stop-color="#a36b1e" />
+    </radialGradient>
+  </defs>
+
+  <!-- Squircle background with subtle inner border -->
+  <rect x="2" y="2" width="124" height="124" rx="28" fill="url(#bg)" />
+  <rect x="2" y="2" width="124" height="124" rx="28" fill="none" stroke="#6e539a" stroke-opacity="0.5" stroke-width="1.2" />
+
+  <!-- Soft amber glow behind the character -->
+  <circle cx="64" cy="68" r="44" fill="url(#glow)" />
+
+  <!-- Top accent star -->
+  <path d="M64 14 L67 26 L79 28 L67 30 L64 42 L61 30 L49 28 L61 26 Z" fill="url(#star)" />
+
+  <!--
+    寻 character — bold sans-serif so the strokes survive downsampling.
+    PingFang SC is shipped on macOS; Microsoft YaHei on Windows; fallback
+    to STSong / generic serif if neither resolves.
+  -->
+  <text
+    x="64" y="100"
+    text-anchor="middle"
+    font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'STSong', sans-serif"
+    font-size="72"
+    font-weight="900"
+    fill="#fbf3df"
+    paint-order="stroke"
+    stroke="#fbf3df"
+    stroke-width="0.8"
+  >寻</text>
+</svg>

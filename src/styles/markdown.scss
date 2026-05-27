@@ -1,0 +1,161 @@
+// Styles for HTML rendered from markdown-it (v-html'd into .xx-md).
+// Must be global because scoped styles do not penetrate v-html output.
+
+.xx-md {
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--xx-title);
+    color: var(--xx-ink);
+    letter-spacing: 0.05em;
+    margin: 0;
+  }
+
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  h2 {
+    font-size: 18px;
+    margin: 24px 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  h3 { font-size: 15px; margin: 18px 0 8px; }
+
+  p {
+    margin: 0 0 12px;
+    color: var(--xx-ink);
+  }
+
+  strong { color: oklch(0.45 0.15 75); font-weight: 600; }
+  em { color: oklch(0.45 0.13 280); font-style: italic; }
+
+  a {
+    color: oklch(0.45 0.15 200);
+    text-decoration: underline;
+    text-decoration-color: oklch(0.65 0.13 200 / 0.4);
+    text-underline-offset: 2px;
+  }
+
+  ul, ol {
+    padding-left: 1.5em;
+    margin: 0 0 12px;
+  }
+
+  ul.xx-tasks {
+    padding-left: 0;
+    list-style: none;
+  }
+
+  li {
+    margin: 4px 0;
+  }
+
+  li.xx-task {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 0;
+    margin: 0;
+    color: var(--xx-ink);
+
+    &--done {
+      text-decoration: line-through;
+      color: var(--xx-ink-soft);
+    }
+  }
+
+  .xx-task-check {
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid oklch(0.55 0.15 78);
+    border-radius: 3px;
+    background: transparent;
+    color: var(--xx-paper);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    flex-shrink: 0;
+
+    &--done {
+      background: oklch(0.55 0.15 78);
+    }
+  }
+
+  blockquote {
+    margin: 20px 0;
+    padding: 10px 16px;
+    border-left: 3px solid oklch(0.55 0.18 75);
+    background: oklch(0.55 0.18 75 / 0.08);
+    color: var(--xx-ink-soft);
+    font-style: italic;
+    font-size: 12.5px;
+    border-radius: 0 6px 6px 0;
+
+    p { margin: 0; color: var(--xx-ink-soft); }
+  }
+
+  code {
+    font-family: var(--xx-mono);
+    font-size: 11.5px;
+    background: oklch(0.85 0.05 80 / 0.4);
+    color: oklch(0.32 0.08 285);
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+
+  pre {
+    margin: 12px 0;
+    padding: 12px 14px;
+    background: oklch(0.22 0.06 280);
+    color: oklch(0.92 0.04 80);
+    border-radius: 6px;
+    font-family: var(--xx-mono);
+    font-size: 11.5px;
+    border: 1px solid oklch(0.35 0.08 280);
+    overflow-x: auto;
+
+    code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      font-size: inherit;
+    }
+  }
+
+  hr {
+    border: none;
+    border-top: 1px solid oklch(0.6 0.06 80 / 0.4);
+    margin: 18px 0;
+  }
+
+  // Constrain rendered images to the paper width. Without this a
+  // pasted/dropped image renders at its natural pixel size — a 4000px
+  // screenshot blows past the paper, the scroll, and (in Split) the
+  // editor pane. `max-width: 100%` keeps it inside the container;
+  // `height: auto` preserves aspect ratio; `display: block` + auto
+  // horizontal margin centers it the way markdown editors typically do.
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 10px auto;
+    border-radius: 4px;
+    // Faint hint so the image's edge is visible against light paper.
+    box-shadow: 0 1px 4px oklch(0 0 0 / 0.08);
+  }
+
+  // Compact variant used in the Split right pane
+  &--compact {
+    font-size: 12.5px;
+
+    h1 { font-size: 22px; }
+    h2 { font-size: 15px; margin: 14px 0 6px; gap: 6px; }
+    h3 { font-size: 13px; }
+
+    p { margin: 0 0 10px; }
+    blockquote { margin: 12px 0; padding: 8px 12px; font-size: 11.5px; }
+    pre { padding: 10px 12px; font-size: 11px; }
+
+    .xx-task-check { width: 12px; height: 12px; border-width: 1.4px; font-size: 9px; }
+    li.xx-task { padding: 2px 0; gap: 8px; }
+  }
+}

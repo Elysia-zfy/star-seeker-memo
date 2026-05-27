@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+pnpm-debug.log*
+
+# Build output
+dist/
+dist-ssr/
+*.local
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Claude Code local state
+.claude/
+
+# TS build info
+*.tsbuildinfo
+
+# Tauri (Rust) — covered by src-tauri/.gitignore but belt + suspenders
+/src-tauri/target/
+/src-tauri/gen/schemas/

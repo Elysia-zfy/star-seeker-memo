@@ -1,0 +1,90 @@
+// 寻星笺 design tokens — ported from claude.ai/design prototype (styles.css)
+// Single source of truth for colors, fonts, gradients, shadows, motion.
+// All themes share the deep-space base; theme palettes only swap accents.
+
+// ── Deep Space Starry Night base palette ─────────────────────
+:root {
+  --xx-void: oklch(0.11 0.05 278);
+  --xx-deep: oklch(0.16 0.07 280);
+  --xx-deep-2: oklch(0.21 0.08 278);
+  --xx-card: oklch(0.24 0.07 276);
+  --xx-line: oklch(0.36 0.07 275);
+  --xx-line-soft: oklch(0.30 0.06 277);
+
+  // Paper (note interior) — softened so the cream doesn't blast against
+  // the deep-space frame; L≈0.86 lands halfway between night sky and pure
+  // paper, cutting the dashboard→editor brightness jump from ~6× to ~4×.
+  --xx-paper: oklch(0.86 0.022 82);
+  --xx-paper-2: oklch(0.81 0.028 75);
+  --xx-ink: oklch(0.28 0.045 282);
+  --xx-ink-soft: oklch(0.46 0.04 280);
+
+  // Text
+  --xx-text: oklch(0.96 0.018 260);
+  --xx-text-dim: oklch(0.78 0.035 268);
+  --xx-text-faint: oklch(0.60 0.04 270);
+
+  // Accents (fixed)
+  --xx-star: oklch(0.88 0.13 200);
+  --xx-amber: oklch(0.82 0.12 78);
+  --xx-mauve: oklch(0.70 0.16 305);
+  --xx-rose: oklch(0.78 0.13 18);
+
+  // Active theme accent (swappable; default to amber)
+  --xx-accent: var(--xx-amber);
+
+  // Fonts — Web fonts (Google) come first; OS fallbacks cover Mac + Windows
+  // so the app degrades gracefully if the user is offline or the font fails
+  // to load. Order: Web-font → mac native → Windows native → generic.
+  --xx-title: 'ZCOOL XiaoWei', 'STSong', 'SimSun', '宋体', serif;
+  --xx-hand:  'Ma Shan Zheng', 'KaiTi', '楷体', 'STKaiti', cursive;
+  --xx-body:  'Noto Sans SC', -apple-system, 'PingFang SC', 'Microsoft YaHei', '微软雅黑', 'Segoe UI', sans-serif;
+  --xx-mono:  'JetBrains Mono', 'SFMono-Regular', 'Consolas', 'Cascadia Mono', monospace;
+
+  // Common radii / shadows
+  --xx-radius-frame: 18px;
+  --xx-radius-card: 10px;
+  --xx-radius-pill: 999px;
+}
+
+// ── Theme variants — flip --xx-accent + a few helper vars ────
+[data-theme='amber'] { --xx-accent: var(--xx-amber); }
+[data-theme='star']  { --xx-accent: var(--xx-star); }
+[data-theme='mauve'] { --xx-accent: var(--xx-mauve); }
+[data-theme='rose']  { --xx-accent: var(--xx-rose); }
+
+// ── Keyframes (global) ───────────────────────────────────────
+@keyframes xx-twinkle {
+  0%   { opacity: 0.7; }
+  100% { opacity: 1; }
+}
+
+@keyframes xx-orbit {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@keyframes xx-orbit-reverse {
+  from { transform: rotate(360deg); }
+  to   { transform: rotate(0deg); }
+}
+
+@keyframes xx-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+
+@keyframes xx-shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes xx-fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes xx-blink {
+  0%,     50%   { opacity: 1; }
+  50.01%, 100%  { opacity: 0; }
+}

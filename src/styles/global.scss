@@ -1,0 +1,141 @@
+// Global resets + canvas backdrop (deep-space gradient + star particles)
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--xx-void);
+  font-family: var(--xx-body);
+  color: var(--xx-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
+}
+
+#app {
+  height: 100vh;
+  position: relative;
+  z-index: 1;
+}
+
+// Transparent mode — used by the standalone SummonOverlay window so
+// the OS desktop shows through. Nuke the body's dark fill + nebula
+// pseudos so we don't paint a solid rectangle on top of the real desktop.
+html.is-overlay,
+body.is-overlay {
+  background: transparent !important;
+}
+body.is-overlay::before,
+body.is-overlay::after {
+  display: none !important;
+}
+body.is-overlay #app {
+  background: transparent;
+}
+
+// Backdrop nebula + stars (full-window, behind content)
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 50% at 20% 30%, oklch(0.28 0.12 295 / 0.55), transparent 60%),
+    radial-gradient(ellipse 50% 40% at 80% 70%, oklch(0.25 0.14 240 / 0.45), transparent 60%),
+    radial-gradient(ellipse 80% 60% at 50% 100%, oklch(0.18 0.08 285 / 0.6), transparent 70%),
+    var(--xx-void);
+  pointer-events: none;
+  z-index: 0;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, oklch(0.95 0.05 200 / 0.9), transparent 60%),
+    radial-gradient(1px 1px at 27% 42%, oklch(0.92 0.04 220 / 0.8), transparent 60%),
+    radial-gradient(1.5px 1.5px at 44% 22%, oklch(0.96 0.06 80 / 0.85), transparent 60%),
+    radial-gradient(1px 1px at 62% 55%, oklch(0.94 0.04 200 / 0.8), transparent 60%),
+    radial-gradient(1px 1px at 78% 18%, oklch(0.92 0.05 305 / 0.7), transparent 60%),
+    radial-gradient(1.5px 1.5px at 88% 72%, oklch(0.95 0.06 78 / 0.9), transparent 60%),
+    radial-gradient(1px 1px at 8% 80%, oklch(0.94 0.05 200 / 0.8), transparent 60%),
+    radial-gradient(1px 1px at 36% 88%, oklch(0.92 0.04 305 / 0.7), transparent 60%),
+    radial-gradient(1px 1px at 55% 8%, oklch(0.95 0.06 78 / 0.85), transparent 60%),
+    radial-gradient(1px 1px at 70% 92%, oklch(0.92 0.05 200 / 0.8), transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+// Reusable scroll style for paper-toned scroll regions
+.xx-paper-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: oklch(0.7 0.05 80 / 0.4) transparent;
+
+  &::-webkit-scrollbar { width: 6px; }
+  &::-webkit-scrollbar-thumb {
+    background: oklch(0.7 0.05 80 / 0.4);
+    border-radius: 4px;
+  }
+}
+
+// Frame shell utility
+.xx-frame {
+  position: relative;
+  height: 100%;
+  border-radius: var(--xx-radius-frame);
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--xx-deep) 0%, var(--xx-void) 100%);
+  color: var(--xx-text);
+  font-family: var(--xx-body);
+}
+
+.xx-nebula {
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(ellipse 40% 30% at 25% 30%, oklch(0.45 0.18 300 / 0.5), transparent 60%),
+    radial-gradient(ellipse 30% 25% at 80% 65%, oklch(0.4 0.16 220 / 0.45), transparent 60%),
+    radial-gradient(ellipse 25% 20% at 50% 90%, oklch(0.5 0.16 280 / 0.4), transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.xx-stars {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 14% 20%, oklch(0.95 0.05 200 / 0.8), transparent 60%),
+    radial-gradient(1.5px 1.5px at 32% 12%, oklch(0.94 0.06 80 / 0.85), transparent 60%),
+    radial-gradient(1px 1px at 55% 30%, oklch(0.94 0.05 305 / 0.7), transparent 60%),
+    radial-gradient(1px 1px at 78% 18%, oklch(0.93 0.05 200 / 0.8), transparent 60%),
+    radial-gradient(1.5px 1.5px at 88% 50%, oklch(0.95 0.06 78 / 0.85), transparent 60%),
+    radial-gradient(1px 1px at 10% 65%, oklch(0.94 0.05 200 / 0.8), transparent 60%),
+    radial-gradient(1px 1px at 40% 78%, oklch(0.92 0.04 305 / 0.7), transparent 60%),
+    radial-gradient(1px 1px at 70% 88%, oklch(0.94 0.05 78 / 0.8), transparent 60%),
+    radial-gradient(1px 1px at 92% 82%, oklch(0.93 0.05 200 / 0.8), transparent 60%),
+    radial-gradient(1px 1px at 58% 55%, oklch(0.93 0.06 78 / 0.8), transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+  animation: xx-twinkle 6s ease-in-out infinite alternate;
+}
+
+.xx-glow-amber {
+  box-shadow:
+    0 0 24px oklch(0.82 0.16 78 / 0.5),
+    0 0 1px oklch(0.85 0.14 78 / 0.8);
+}
+
+.xx-glow-star {
+  box-shadow:
+    0 0 24px oklch(0.85 0.16 200 / 0.5),
+    0 0 1px oklch(0.85 0.14 200 / 0.8);
+}
