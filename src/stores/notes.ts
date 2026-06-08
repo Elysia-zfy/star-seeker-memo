@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, computed, reactive, watch } from 'vue'
 import type { Mood } from '@/components/ornaments'
 import { currentNotesDir, getBackend, type NoteStorage } from '@/lib/storage'
+import { parseFile } from '@/lib/frontmatter'
 
 export interface Note {
   id: string
@@ -179,6 +180,87 @@ export const useNotesStore = defineStore('notes', () => {
     activeId.value = note.id
     dirty.add(note.id)
     return note
+  }
+
+  /** Import a `.md` opened via "Open with 寻星笺" into 归藏之处.
+   *
+   *  `srcPath` is only used to derive a fallback title (from the
+   *  filename) and is NOT where we write — the imported copy lands in
+   *  the current 归藏之处 as a fresh note, leaving the original file
+   *  untouched. `content` is the raw file text (read by Rust, so the
+   *  source can live anywhere on disk).
+   *
+   *  If the content carries our own frontmatter `id` and a note with
+   *  that id is already loaded (i.e. the file already lives in 归藏之处,
+   *  or was a previously-exported note), we just open the existing one
+   *  instead of creating a duplicate.
+   *
+   *  Returns the id of the note to open, or null on failure. The new
+   *  note is persisted immediately so it survives even if the user
+   *  closes the window without touching it. */
+  async function importMarkdown(srcPath: string, content: string): Promise<string | null> {
+    if (!backend) return null
+    const { meta, body } = parseFile(content)
+    const hasFrontmatter = Object.keys(meta).length > 0
+
+    // Already one of ours? Open it, don't duplicate.
+    if (meta.id) {
+      const existing = notes.value.find((n) => n.id === String(meta.id))
+      if (existing) {
+        activeId.value = existing.id
+        return existing.id
+      }
+    }
+
+    const now = Date.now()
+    const filename = srcPath.split(/[/\\]/).pop()?.replace(/\.md$/i, '') ?? ''
+
+    // Title: frontmatter wins, else the first heading, else the filename.
+    const rawBody = hasFrontmatter ? body : content
+    let title = ''
+    if (meta.title) title = String(meta.title)
+    else title = rawBody.match(/^#\s+(.+?)\s*$/m)?.[1]?.trim() || filename || '无题之笺'
+
+    // Tags: comma-joined frontmatter list, else the default 灵感.
+    let tags: string[] = ['灵感']
+    if (typeof meta.tags === 'string' && meta.tags.length > 0) {
+      const parsed = String(meta.tags).split(',').map((s) => s.trim()).filter(Boolean)
+      if (parsed.length > 0) tags = parsed
+    }
+
+    // Guarantee a leading heading so the live title-from-body derivation
+    // (updateBody → titleOf) stays consistent after import.
+    let finalBody = rawBody
+    if (!/^#\s+/m.test(finalBody)) {
+      finalBody = `# ${title}\n\n${finalBody}`
+    }
+
+    const note: Note = {
+      id: makeId(), // always a fresh id — an import is a copy, not a move
+      title,
+      body: finalBody,
+      tags,
+      mood: (meta.mood as Mood) ?? 'star',
+      pinned: Boolean(meta.pinned ?? false),
+      archived: Boolean(meta.archived ?? false),
+      createdAt: Number(meta.createdAt ?? now),
+      updatedAt: now,
+    }
+    notes.value = [note, ...notes.value]
+    activeId.value = note.id
+    dirty.add(note.id)
+
+    // Fold any imported tags into the registry so they show in the sidebar.
+    const nextTags = new Set(knownTags.value)
+    for (const t of tags) nextTags.add(t)
+    if (nextTags.size !== knownTags.value.size) knownTags.value = nextTags
+
+    // Persist the copy into 归藏之处 right away. Swallow flush failure
+    // here — the note is in memory and will retry on the next save; we
+    // still want to return the id so the editor opens.
+    try { await flushNow() } catch (err) { console.warn('[notes] import flush failed', err) }
+
+    return note.id
   }
 
   // ── Tag registry ──
@@ -529,6 +611,7 @@ export const useNotesStore = defineStore('notes', () => {
     // mutations
     open,
     create,
+    importMarkdown,
     updateBody,
     updateTitle,
     togglePin,

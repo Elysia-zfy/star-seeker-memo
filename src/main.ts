@@ -57,16 +57,23 @@ notes
       { setupTrayBridge },
       { setupCloseFlush },
       { setupHotkeys },
+      { setupFileOpen },
     ] = await Promise.all([
       import('./composables/useTauriFocusSync'),
       import('./composables/useTrayBridge'),
       import('./composables/useCloseFlush'),
       import('./composables/useHotkeys'),
+      import('./composables/useFileOpen'),
     ])
     await setupFocusSync()
     await setupTrayBridge(router)
     await setupCloseFlush()
     await setupHotkeys()
+    // Last: attach the file-open listener, then it invokes frontend_ready
+    // which flushes any cold-start "open with" queue. notes.init() above
+    // has already finished, so an opened file that lives inside 归藏之处
+    // is matched (not duplicated) by importMarkdown.
+    await setupFileOpen(router)
   })
   .catch((err) => {
     console.error('[main] notes init failed', err)

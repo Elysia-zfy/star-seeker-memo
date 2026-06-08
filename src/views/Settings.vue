@@ -27,10 +27,52 @@ const version = __APP_VERSION__
 
 const storagePath = ref<string>('localStorage')
 
+// Open-on-boot. Source of truth is the OS (registry Run key on Windows,
+// LaunchAgent on macOS) via the autostart plugin — NOT the portable
+// settings file, since a registry entry points at a specific exe path
+// and wouldn't travel with a copied install anyway. We query the plugin
+// on mount and reflect the actual resulting state after each toggle.
+const autostartOn = ref(false)
+const autostartBusy = ref(false)
+
 onMounted(async () => {
   const dir = await currentNotesDir()
   if (dir) storagePath.value = dir
+  if (isTauri()) {
+    try {
+      const { isEnabled } = await import('@tauri-apps/plugin-autostart')
+      autostartOn.value = await isEnabled()
+    } catch (err) {
+      console.warn('[settings] autostart isEnabled failed', err)
+    }
+  }
 })
+
+async function toggleAutostart() {
+  if (!isTauri()) {
+    notify({ title: '仅桌面版可用', body: '开机自启动需在桌面应用中设置' })
+    return
+  }
+  if (autostartBusy.value) return
+  autostartBusy.value = true
+  const target = !autostartOn.value
+  try {
+    const { enable, disable, isEnabled } = await import('@tauri-apps/plugin-autostart')
+    if (target) await enable()
+    else await disable()
+    // Reflect the OS's actual state rather than assuming the call stuck.
+    autostartOn.value = await isEnabled()
+    notify({
+      title: autostartOn.value ? '已随系统开机' : '已不再自启',
+      body: autostartOn.value ? '寻星笺将静栖于托盘候你召唤' : '',
+    })
+  } catch (err) {
+    console.warn('[settings] autostart toggle failed', err)
+    notify({ title: '自启设置未成', body: (err as Error)?.message ?? '未知缘由' })
+  } finally {
+    autostartBusy.value = false
+  }
+}
 
 function replayOnboarding() {
   try { localStorage.removeItem('xx:seen-onboarding') } catch {}
@@ -140,6 +182,25 @@ async function pickFolder() {
             <span
               :class="['toggle', { 'toggle--on': themeStore.autoSave }]"
               @click="themeStore.setAutoSave(!themeStore.autoSave)"
+            >
+              <span class="toggle__dot" />
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="st__gap" />
+      <DiamondDivider width="100%" color="var(--xx-amber)" label="栖居" />
+      <div class="group">
+        <div class="row">
+          <div class="row__label">
+            <div class="row__title">开机自启</div>
+            <div class="row__hint">随系统开机，寻星笺静栖于托盘，候你召唤；不弹窗扰你。</div>
+          </div>
+          <div class="row__control">
+            <span
+              :class="['toggle', { 'toggle--on': autostartOn, 'toggle--busy': autostartBusy }]"
+              @click="toggleAutostart"
             >
               <span class="toggle__dot" />
             </span>
@@ -376,6 +437,13 @@ async function pickFolder() {
     box-shadow: 0 0 10px oklch(0.85 0.14 78 / 0.4);
 
     .toggle__dot { left: 18px; }
+  }
+
+  // Dim + ignore clicks while an async enable/disable is in flight
+  // (autostart toggle awaits an OS call before its state settles).
+  &--busy {
+    opacity: 0.5;
+    pointer-events: none;
   }
 }
 

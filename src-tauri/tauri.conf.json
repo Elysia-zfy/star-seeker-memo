@@ -27,7 +27,8 @@
         "shadow": true,
         "alwaysOnTop": false,
         "skipTaskbar": false,
-        "dragDropEnabled": false
+        "dragDropEnabled": false,
+        "visible": false
       }
     ],
     "security": {
@@ -52,6 +53,14 @@
       "icons/128x128@2x.png",
       "icons/icon.icns",
       "icons/icon.ico"
+    ],
+    "fileAssociations": [
+      {
+        "ext": ["md"],
+        "name": "Markdown",
+        "description": "Markdown 文档",
+        "role": "Editor"
+      }
     ],
     "android": {
       "debugApplicationIdSuffix": ".debug"
