@@ -2,7 +2,10 @@ name: build-windows
 
 on:
   push:
-    branches: [main]
+    # feat/v0.2 is temporary — building the v0.2 feature branch on CI so
+    # the Windows installer can be tested before merging to main. Drop
+    # this branch entry when v0.2 lands on main.
+    branches: [main, feat/v0.2]
     tags: ['v*']
   workflow_dispatch:
 
